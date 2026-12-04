@@ -1,151 +1,143 @@
 import 'package:flutter/material.dart';
 
-Map<String, int> coffeeMenu = {
-  'Эспрессо': 920,
-  'Капучино': 1560,
-  'Латте': 1650,
-  'Американо': 1150,
-  'Мокко': 1370,
-};
+abstract class Drink {
+  String name;
+  int price;
 
-Map<String, int> dessertMenu = {
-  'Чизкейк': 3260,
-  'Эклер': 1360,
-  'Наполеон': 2200,
-};
+  Drink({required this.name, required this.price});
 
-void main() {
-  showMenu();
-  filterDessert(1500);
-
-  print('\n------ Заказ ------');
-
-  selectCoffee('Мокко');
-  manageAdditions();
-
-  selectDessert('Чизкейк');
-  selectCoffee('Эспрессо-тоник');
-
-  print('Дополнительная плата за размер стакана: ${sizeExtraSwitch('M')}тг');
-
-  print('Скидка: ${discountAddIf('Чизкейк')}тг');
-
-  printReceipt('Мокко', 'Чизкейк', 'M');
+  void showDescription();
 }
 
-void manageAdditions() {
-  List<String> additions = ['Карамель', 'Ваниль', 'Шоколад'];
-  int counter = 0;
+class Coffee extends Drink {
+  String size;
+  bool milk;
 
-  additions.add('Соленая карамель');
-  //additions.remove('Ваниль');
-
-  for (var add in additions) {
-    //ДОМАШНЕЕ ЗАДАНИЕ: Добавил for чтобы выводил добавки с порядковыми номерами
-    counter++;
-    print('$counter. ${add}');
-  }
-  print('Количество: ${additions.length}');
-}
-
-void showMenu() {
-  print('Добро пожаловать в меню Coffee Break!');
-
-  print('\n------ Кофе ------');
-
-  coffeeMenu.forEach((key, value) {
-    print('$key: $valueтг'); //ДОМАШНЕЕ ЗАДАНИЕ: foreach для вывода каждого кофе в меню в виде КОФЕ: ЦЕНА
+  Coffee({
+    required super.name,
+    required super.price,
+    required this.size,
+    required this.milk,
   });
 
-  print('\n------ Десерты ------');
-
-  dessertMenu.forEach((key, value) {
-    print('$key: $valueтг');
-  });
-}
-
-void filterDessert(int maxPrice) {
-  var filteredDessert = dessertMenu.keys.where(
-    (dessert) => dessertMenu[dessert]! > maxPrice,
-  );
-
-  print('\nДесерты дороже $maxPrice тг:');
-
-  filteredDessert.forEach((dessert) {
-    print(
-      '$dessert: ${dessertMenu[dessert]}тг',
-    ); //ДОМАШНЕЕ ЗАДАНИЕ: where и foreach
-  });
-}
-
-void selectCoffee(String coffee) {
-  if (coffeeMenu.containsKey(coffee)) {
-    print('Кофе: $coffee, цена: ${coffeeMenu[coffee]}тг');
-  } else {
-    print('Кофе "$coffee" нет в меню');
+  @override
+  void showDescription() {
+    print('Кофе $name, размер: $size, молоко: $milk');
   }
 }
 
-void selectDessert(String dessert) {
-  if (dessertMenu.containsKey(dessert)) {
-    print('Десерт: $dessert, цена: ${dessertMenu[dessert]}тг');
-  } else {
-    print('Десерт "$dessert" нет в меню');
+class Tea extends Drink {
+  String teaType;
+
+  Tea({required super.name, required super.price, required this.teaType});
+
+  @override
+  void showDescription() {
+    print('Чай $name, тип: $teaType');
   }
 }
 
-int sizeExtraSwitch(String size) {
-  switch (size) {
-    case 'S':
-      return 0;
-    case 'M':
-      return 200;
-    case 'L':
-      return 400;
-    default:
-      return 0;
+class Order {
+  final List<Drink> items = [];
+
+  String? promoCode;
+
+  Order({this.promoCode});
+
+  void addDrink(Drink drink) {
+    items.add(drink);
+    print('${drink.name} добавлен в заказ');
   }
-}
 
-int discountAddIf(String dessert) {
-  if (dessertMenu.containsKey(dessert)) {
-    int price = dessertMenu[dessert]!;
+  int calculateSubtotal() {
+    int sum = 0;
 
-    if (price > 2500) {
-      return 500;
-    } else {
-      return 0;
+    for (var drink in items) {
+      sum = sum + drink.price;
     }
-  } else {
+
+    return sum;
+  }
+
+  int calculateDiscount() {
+    if (promoCode == 'DIAS2000') {
+      return calculateSubtotal() * 10 ~/ 100;
+    }
+
     return 0;
   }
+
+  int calculateTotal() {
+    int subtotal = calculateSubtotal();
+    int discount = calculateDiscount();
+
+    return subtotal - discount;
+  }
+
+  void printReceipt() {
+    print('\n===== COFFEE BREAK =====');
+
+    for (var drink in items) {
+      print('\n${drink.name} — ${drink.price} тг');
+      drink.showDescription();
+    }
+
+    print('\n-----------------------');
+    print('Сумма: ${calculateSubtotal()} тг');
+    print('Скидка: ${calculateDiscount()} тг');
+    print('Итого: ${calculateTotal()} тг');
+    print('=======================');
+  }
 }
 
-void printReceipt(String coffee, String dessert, String size) {
-  int coffeePrice = 0;
-  int dessertPrice = 0;
+abstract class Payment {
+  void pay(int amount);
+}
 
-  if (coffeeMenu.containsKey(coffee)) {
-    coffeePrice = coffeeMenu[coffee]!;
+class CardPayment extends Payment {
+  @override
+  void pay(int amount) {
+    print('Оплата картой: $amount тг');
+    print('Оплата прошла успешно!');
   }
+}
 
-  if (dessertMenu.containsKey(dessert)) {
-    dessertPrice = dessertMenu[dessert]!;
+class CashPayment extends Payment {
+  @override
+  void pay(int amount) {
+    print('Оплата наличными: $amount тг');
+    print('Оплата прошла успешно!');
   }
+}
 
-  int sizePrice = sizeExtraSwitch(size);
-  int discount = discountAddIf(dessert);
+void main() {
+  Coffee espresso = Coffee(
+    name: 'Эспрессо',
+    price: 920,
+    size: 'Маленький',
+    milk: false,
+  );
 
-  int total = coffeePrice + dessertPrice + sizePrice - discount;
+  Coffee latte = Coffee(
+    name: 'Латте',
+    price: 1650,
+    size: 'Большой',
+    milk: true,
+  );
 
-  print('\nЧЕК:======= COFFEE BREAK =======');
+  Tea greenTea = Tea(name: 'Зеленый чай', price: 700, teaType: 'Зеленый');
 
-  print('Кофе: $coffee: $coffeePriceтг');
-  print('Десерт: $dessert: $dessertPriceтг');
-  print('Размер стакана: $size');
-  print('\nСкидка: $discountтг');
-  print('ИТОГО: $totalтг');
-  print('\n=================================');
+  Order order = Order(promoCode: 'DIAS2000');
+
+  order.addDrink(espresso);
+  order.addDrink(latte);
+  order.addDrink(greenTea);
+
+  order.printReceipt();
+
+  Payment payment = CardPayment();
+
+  payment.pay(order.calculateTotal());
 }
 
 class MainApp extends StatelessWidget {
