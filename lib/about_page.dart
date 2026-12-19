@@ -14,7 +14,7 @@ class AboutPage extends StatelessWidget {
             Text('Coffee Break', style: TextStyle(fontSize: 25)),
             SizedBox(height: 10),
             Text('Работаем с 09:00 до 22:00'),
-            Text('Адрес: Кофейняя 99'),
+            Text('Адрес: Кофейная 99'),
             Text('Контакты: +7 777 333 22 11'),
           ],
         ),
